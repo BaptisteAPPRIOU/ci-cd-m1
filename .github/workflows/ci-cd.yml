@@ -1,47 +1,34 @@
-# Pipeline CI/CD de l'API Kanban.
-# Couche 1 : récupérer le code et lancer les tests.
-
 name: CI/CD
 
-# Quand la pipeline démarre
 on:
   push:
-    branches: [main]   # chaque push sur main
-    tags: ['v*']       # chaque tag de version, ex. v1.0.0
+    branches: [main]
+    tags: ['v*']
   pull_request:
-    branches: [main]   # chaque PR vers main : on vérifie avant de fusionner
+    branches: [main]
 
 jobs:
   test:
     name: Tests
-    runs-on: ubuntu-latest   # machine Linux neuve, fournie par GitHub à chaque run
+    runs-on: ubuntu-latest
     steps:
-      # Récupère le code du commit qui a déclenché la pipeline
       - name: Récupérer le code
         uses: actions/checkout@v7
 
-      # Installe Node 24 (version du README).
-      # cache: npm garde les paquets téléchargés d'un run à l'autre,
-      # pour que npm ci soit plus rapide.
       - name: Installer Node.js 24
         uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
-      # Installe exactement les versions du package-lock.json
       - name: Installer les dépendances
         run: npm ci
 
-      # Vérifie la qualité du code (oxlint) : rapide, donc en premier
       - name: Lint
         run: npm run lint
 
-      # Le client Prisma est généré (il est ignoré par git), les tests en ont besoin
       - name: Générer le client Prisma
         run: npx prisma generate
 
-      # Si une étape échoue, les suivantes ne sont pas lancées :
-      # la pipeline s'arrête immédiatement, en échec.
       - name: Tests unitaires
         run: npm test
