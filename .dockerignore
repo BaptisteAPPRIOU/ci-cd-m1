@@ -1,0 +1,28 @@
+# Dépendances et build locaux : reconstruits dans l'image
+node_modules
+dist
+src/generated
+*.tsbuildinfo
+
+# Secrets et environnements locaux
+.env
+.env.*
+
+# Tests et rapports (les tests tournent dans la pipeline, pas dans l'image)
+test
+coverage
+coverage-e2e
+
+# Fichiers inutiles à l'exécution
+.git
+.github
+.vscode
+.idea
+docker
+docker-compose.yml
+Dockerfile
+.dockerignore
+*.md
+*.pdf
+*.csv
+openapi.yaml
