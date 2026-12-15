@@ -20,10 +20,8 @@ FROM base AS build
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# prisma generate ne se connecte à aucune base, mais la config Prisma lit
-# DATABASE_URL : on lui donne une URL factice, utilisée uniquement ici.
-RUN DATABASE_URL="postgresql://build:build@localhost:5432/build" npx prisma generate \
- && npm run build
+# Génère le client Prisma (sans connexion à une base), puis compile vers dist/
+RUN npx prisma generate && npm run build
 
 # -----------------------------------------------------------------------------
 # dev : reprend tout l'atelier de build (sources, outils de dev).
