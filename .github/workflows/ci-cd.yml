@@ -32,3 +32,32 @@ jobs:
 
       - name: Tests unitaires
         run: npm test
+
+  build-push:
+    name: Image Docker
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Se connecter à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire et pousser l'image dev
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: dev
+          push: true
+          tags: |
+            ghcr.io/baptisteappriou/ci-cd-m1:dev
+            ghcr.io/baptisteappriou/ci-cd-m1:${{ github.sha }}
