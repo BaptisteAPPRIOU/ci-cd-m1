@@ -7,7 +7,7 @@ FROM base AS build
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Génère le client Prisma (sans connexion à une base), puis compile vers dist/
+
 RUN npx prisma generate && npm run build
 
 FROM build AS dev
